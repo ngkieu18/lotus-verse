@@ -52,7 +52,7 @@ export function prepareModel(root: THREE.Group, envelope?: Envelope) {
     parts.forEach(part => part.dispose());
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
-    return { geometry, material };
+    return { geometry, material, fit };
   });
 }
 

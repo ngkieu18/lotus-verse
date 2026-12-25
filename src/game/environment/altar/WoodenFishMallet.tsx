@@ -3,8 +3,9 @@ import { Box3, type Group } from 'three';
 import { useFrame } from '@react-three/fiber';
 import { altarDisplay } from '@/game/config/altar';
 import { RitualModel } from './RitualModels';
+import { advanceMalletStrike } from './woodenFishMotion';
 
-export function WoodenFishMallet({ strikeCount = 0 }: { strikeCount?: number }) {
+export function WoodenFishMallet({ strikeCount = 0, onContact }: { strikeCount?: number; onContact?: (strikeCount: number) => void }) {
   const fish = altarDisplay.ritualProps.woodenFish;
   const group = useRef<Group>(null);
   const restY = useRef<number | null>(null);
@@ -26,15 +27,18 @@ export function WoodenFishMallet({ strikeCount = 0 }: { strikeCount?: number }) 
   useFrame((_, delta) => {
     const mallet = group.current;
     if (!mallet || restY.current === null) return;
-    if (strikeCount !== lastStrike.current) {
+    // Finish the return swing before accepting the next requested strike.
+    if (strikeCount !== lastStrike.current && progress.current >= 1) {
       lastStrike.current = strikeCount;
       progress.current = 0;
     }
     if (progress.current >= 1) return;
-    progress.current = Math.min(1, progress.current + Math.min(delta, 0.1) / 0.3);
-    const swing = Math.sin(Math.PI * progress.current);
+    const motion = advanceMalletStrike(progress.current, delta);
+    progress.current = motion.progress;
+    const { swing, contact } = motion;
     mallet.position.set(fish.position[0] - fish.mallet.swing.reach * swing, restY.current + fish.mallet.swing.lift * swing, fish.position[2]);
     mallet.rotation.z = fish.rotation[2] + fish.mallet.swing.turn * swing;
+    if (contact) onContact?.(lastStrike.current);
   });
 
   return (

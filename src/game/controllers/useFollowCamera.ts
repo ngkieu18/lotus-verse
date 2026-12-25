@@ -4,8 +4,9 @@ import { MathUtils, type Group, type Vector3 } from "three";
 import { playerConfig } from "@/game/config/player";
 import { hall } from "@/game/config/hall";
 import { overlapsCollider } from "@/game/systems/collision";
+import type { RitualAction } from "@/game/types/game";
 
-export function useFollowCamera(player: React.RefObject<Group | null>, enabled = true, ritualView = false) {
+export function useFollowCamera(player: React.RefObject<Group | null>, enabled = true, ritualView: RitualAction | null = null) {
   const { camera, gl } = useThree();
   const yaw = useRef(0);
   const pitch = useRef(0.32);
@@ -17,9 +18,13 @@ export function useFollowCamera(player: React.RefObject<Group | null>, enabled =
 
   useEffect(() => {
     if (!ritualView) return;
-    yaw.current = 0;
-    pitch.current = 0.42;
+    const before = [yaw.current, pitch.current, distance.current] as const;
+    yaw.current = ritualView === "fortune" ? 0.64 : 0;
+    pitch.current = ritualView === "fortune" ? 0.29 : 0.42;
     distance.current = playerConfig.cameraMinDistance;
+    if (ritualView === "fortune") return () => {
+      [yaw.current, pitch.current, distance.current] = before;
+    };
   }, [ritualView]);
 
   useEffect(() => {
@@ -90,6 +95,7 @@ export function useFollowCamera(player: React.RefObject<Group | null>, enabled =
     }
     const safeDesired = desired.current.clone().sub(lookTarget.current).multiplyScalar(fraction).add(lookTarget.current);
     camera.position.lerp(safeDesired, 1 - Math.exp(-7 * dt));
+    if (ritualView === "fortune") lookTarget.current.set(p.x + 0.2, p.y + 1.46, p.z - 0.76);
     camera.lookAt(lookTarget.current);
   });
 

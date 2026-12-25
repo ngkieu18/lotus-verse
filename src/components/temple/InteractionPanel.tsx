@@ -2,7 +2,7 @@
 
 import { altarActions, type AltarActionId } from "@/features/temple/actions";
 import { WoodenFishPanel } from "./WoodenFishPanel";
-import type { WoodenFishProgress } from "@/features/temple/wooden-fish/woodenFishService";
+import type { AutoStrikeSpeed, WoodenFishProgress } from "@/features/temple/wooden-fish/woodenFishService";
 
 type Props = {
   open: boolean;
@@ -14,10 +14,14 @@ type Props = {
   soundEnabled: boolean;
   onWoodenFishStrike: () => void;
   onToggleWoodenFishSound: () => void;
+  autoStrikeEnabled: boolean;
+  onToggleAutoStrike: () => void;
+  autoStrikeSpeed: AutoStrikeSpeed;
+  onAutoStrikeSpeedChange: (speed: AutoStrikeSpeed) => void;
   status: string | null;
 };
 
-export function InteractionPanel({ open, selected, onSelect, onBack, onClose, woodenFishProgress, soundEnabled, onWoodenFishStrike, onToggleWoodenFishSound, status }: Props) {
+export function InteractionPanel({ open, selected, onSelect, onBack, onClose, woodenFishProgress, soundEnabled, onWoodenFishStrike, onToggleWoodenFishSound, autoStrikeEnabled, onToggleAutoStrike, autoStrikeSpeed, onAutoStrikeSpeedChange, status }: Props) {
   if (!open) return null;
   const action = altarActions.find((item) => item.id === selected);
   const woodenFishOpen = selected === "wooden-fish";
@@ -36,7 +40,7 @@ export function InteractionPanel({ open, selected, onSelect, onBack, onClose, wo
           <button type="button" onClick={onClose} aria-label="Đóng menu" className="rounded-lg px-3 py-1 text-xl text-amber-100/65 hover:bg-white/10 hover:text-white">×</button>
         </div>
         {woodenFishOpen ? (
-          <WoodenFishPanel progress={woodenFishProgress} soundEnabled={soundEnabled} onStrike={onWoodenFishStrike} onToggleSound={onToggleWoodenFishSound} onEnd={onBack} />
+          <WoodenFishPanel progress={woodenFishProgress} soundEnabled={soundEnabled} onStrike={onWoodenFishStrike} onToggleSound={onToggleWoodenFishSound} autoStrikeEnabled={autoStrikeEnabled} onToggleAutoStrike={onToggleAutoStrike} autoStrikeSpeed={autoStrikeSpeed} onAutoStrikeSpeedChange={onAutoStrikeSpeedChange} onEnd={onBack} />
         ) : action ? (
           <div className="mt-6 rounded-xl border border-amber-100/10 bg-black/15 p-5">
             <p className="text-sm leading-6 text-amber-50/75">Chức năng này sẽ được triển khai trong giai đoạn sau.</p>

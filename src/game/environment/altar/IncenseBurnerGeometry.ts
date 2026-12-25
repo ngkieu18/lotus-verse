@@ -1,3 +1,4 @@
+import { INCENSE_STICKS, INCENSE_STICK_BASE_Y } from "../../../features/temple/incense/incenseRitual.ts";
 import * as THREE from 'three';
 import type { RitualMaterials } from './ritualMaterials.ts';
 
@@ -299,18 +300,20 @@ export function buildCarvedBronzeIncenseBurner(M: RitualMaterials) {
   root.add(ashBed);
 
   const crimsonStemMat = new THREE.MeshStandardMaterial({ color: '#a62019', roughness: 0.55 });
+  crimsonStemMat.name = 'incense-stem';
   const incenseCoatMat = new THREE.MeshStandardMaterial({ color: '#9c7a54', roughness: 0.88 });
-  const emberMat = new THREE.MeshStandardMaterial({ color: '#ff551a', emissive: '#ff3800', emissiveIntensity: 3.8 });
+  incenseCoatMat.name = 'incense-coat';
+  const emberMat = new THREE.MeshStandardMaterial({ color: '#ff551a', emissive: '#ff3800', emissiveIntensity: 0 });
 
-  const sticks = [
-    { x: -0.036, z: -0.012, rx: 0.035, rz: 0.065 },
-    { x: 0.0, z: 0.015, rx: 0.045, rz: 0.0 },
-    { x: 0.036, z: -0.012, rx: 0.035, rz: -0.065 },
-  ];
+  emberMat.name = 'incense-ember';
+  const tipAshMat = new THREE.MeshStandardMaterial({ color: '#b7afa5', roughness: 0.96 });
+  tipAshMat.name = 'incense-tip-ash';
+
+  const sticks = INCENSE_STICKS;
 
   sticks.forEach((cfg) => {
     const st = new THREE.Group();
-    st.position.set(cfg.x, 0.318, cfg.z);
+    st.position.set(cfg.x, INCENSE_STICK_BASE_Y, cfg.z);
     st.rotation.set(cfg.rx, 0, cfg.rz);
 
     const redFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0026, 0.11, 10), crimsonStemMat);
@@ -320,7 +323,7 @@ export function buildCarvedBronzeIncenseBurner(M: RitualMaterials) {
     body.castShadow = true;
     const ember = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 6), emberMat);
     ember.position.y = 0.394;
-    const tipAsh = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.004, 0.008, 10), M.ash);
+    const tipAsh = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.004, 0.008, 10), tipAshMat);
     tipAsh.position.y = 0.398; // 0.318 + 0.402 = 0.720 m exact total height!
 
     st.add(redFoot, body, ember, tipAsh);

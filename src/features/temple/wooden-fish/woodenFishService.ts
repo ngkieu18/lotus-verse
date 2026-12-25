@@ -1,11 +1,18 @@
 export type WoodenFishProgress = { merit: number; strikes: number };
+export type AutoStrikeSpeed = 1 | 2 | 3;
 
 export const strikeIntervalMs = 450;
+export const autoStrikeCooldownMs = 300;
+export const autoStrikeIntervals: Record<AutoStrikeSpeed, number> = { 1: 1000, 2: 500, 3: 334 };
 export const storageKey = "lotusverse:wooden-fish:v1";
 export const emptyProgress: WoodenFishProgress = { merit: 0, strikes: 0 };
 
-export function recordStrike(progress: WoodenFishProgress, now: number, previous: number, ownsSeat: boolean) {
-  if (!ownsSeat || now - previous < strikeIntervalMs) return null;
+export function canStartStrike(now: number, previous: number, ownsSeat: boolean, pending: boolean, cooldownMs = strikeIntervalMs) {
+  return ownsSeat && !pending && now - previous >= cooldownMs;
+}
+
+export function recordStrike(progress: WoodenFishProgress, now: number, previous: number, ownsSeat: boolean, cooldownMs = strikeIntervalMs) {
+  if (!canStartStrike(now, previous, ownsSeat, false, cooldownMs)) return null;
   return { merit: progress.merit + 1, strikes: progress.strikes + 1 };
 }
 

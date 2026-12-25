@@ -46,11 +46,9 @@ export const altarDisplay = {
     },
     fortuneSticks: {
       id: "fortune-sticks",
-      position: [2.05, 1.28, altarZ + 1.45] as const,
-      rotation: [0, 0, 0] as const,
+      position: [-2.35, 1.28, altarZ + 1.5] as const,
       footprint: [0.48, 0.48] as const,
-      height: 0.76,
-      stickCount: 7,
+      stickCount: 10,
     },
     donationBox: {
       id: "donation-box",
@@ -83,6 +81,18 @@ export const officiantSeat = {
   rotation: 0,
   interactionRange: 0.9,
   label: "Ngồi gõ mõ",
+  ritual: "wooden-fish",
+  occupiedLabel: "Vị trí gõ mõ đang có người sử dụng.",
+} as const;
+
+export const fortuneStation = {
+  id: "fortune-officiant",
+  position: [altarDisplay.ritualProps.fortuneSticks.position[0], 0, altarZ + altarDimensions.depth / 2 + 0.41],
+  rotation: 0,
+  interactionRange: 0.86,
+  label: "Xin xăm",
+  ritual: "fortune",
+  occupiedLabel: "Vị trí xin xăm đang có người sử dụng.",
 } as const;
 
 // Ground contacts measured after uniform fitting.
@@ -90,3 +100,19 @@ export const ritualFloorColliders = [
   { id: woodenFish.id, position: [fishX, 0.06, fishZ], size: [fishPedestalRadius * 2, 0.12, fishPedestalRadius * 2], radius: fishPedestalRadius },
   { id: donationBox.id, position: [donationBox.position[0], 0.47, donationBox.position[2]], size: [donationBox.size[0], 0.94, donationBox.size[2]] },
 ] as const;
+
+// Floor: 24 m / (6 repeats * 8 tiles) = 0.5 m per tile.
+export const incensePlacement = {
+  position: [altarDisplay.ritualProps.incenseBurner.position[0], 0, altarZ + altarDimensions.depth / 2 + 1.5 * 0.5] as const,
+  rotation: 0,
+} as const;
+
+export const donationStation = {
+  id: "donation-officiant",
+  position: [donationBox.position[0], 0, donationBox.position[2] + donationBox.size[2] / 2 + 0.8],
+  rotation: 0,
+  interactionRange: 0,
+  label: "Cúng dường",
+  ritual: "merit-box",
+  occupiedLabel: "Vị trí cúng dường đang có người sử dụng.",
+} as const;

@@ -8,13 +8,14 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/altar-asset.test.mjs tests/altar-props.test.mjs tests/gameplay.test.mjs tests/seating.test.mjs tests/wooden-fish.test.mjs",
+    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/altar-asset.test.mjs tests/altar-props.test.mjs tests/fortune.test.mjs tests/gameplay.test.mjs tests/seating.test.mjs tests/wooden-fish.test.mjs",
     "test:seating": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/seating.test.mjs tests/gameplay.test.mjs",
     "test:altar-props": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/altar-props.test.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.6",
     "@react-three/fiber": "^9.4.0",
+    "@supabase/supabase-js": "^2.121.0",
     "next": "^16.5.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",

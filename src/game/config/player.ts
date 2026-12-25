@@ -1,8 +1,8 @@
 export const playerConfig = {
   height: 1.7,
   radius: 0.3,
-  walkSpeed: 2,
-  runSpeed: 4,
+  walkSpeed: 4,
+  runSpeed: 8,
   cameraDistance: 6.5,
   cameraHeight: 1.15,
   cameraLookHeight: 1.2,

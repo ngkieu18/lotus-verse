@@ -1,6 +1,7 @@
-export type PlayerState = "idle" | "walking" | "running" | "sitting";
+export type PlayerState = "idle" | "walking" | "running" | "sitting" | "ritual-standing";
 
-export type RitualSeatCommand = { id: number; kind: "sit" | "stand" };
+export type RitualAction = "wooden-fish" | "fortune" | "merit-box";
+export type RitualSeatCommand = { id: number; kind: "sit" | "stand"; ritual: RitualAction; placement?: { position: readonly [number, number, number]; rotation: number } };
 
 export type Collider = {
   id: string;
@@ -24,6 +25,8 @@ export type Interactable = {
 export type MeditationSeat = {
   id: string;
   label?: string;
+  ritual?: RitualAction;
+  occupiedLabel?: string;
   position: readonly [number, number, number];
   rotation: number;
   interactionRange: number;

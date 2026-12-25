@@ -148,7 +148,7 @@ test("ritual props use stable unique IDs and the requested item counts", () => {
   assert.equal(items.length, 8);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ritualProps.incenseBurner.incenseCount, 3);
-  assert.equal(ritualProps.fortuneSticks.stickCount, 7);
+  assert.equal(ritualProps.fortuneSticks.stickCount, 10);
   assert.equal(ritualProps.lotusFlowers.length, 2);
   assert.equal(ritualProps.altarLamps.length, 2);
 });
@@ -218,4 +218,36 @@ test("floor props stay grounded outside the main aisle, with the donation box at
   assert.ok(woodenFish.position[2] > altarFrontEdgeZ, "wooden fish stands before the altar toward the entrance");
   assert.ok(woodenFish.position[0] - woodenFish.footprint[0] / 2 > aisleHalfWidth, "its platform stays on the right outside the central aisle");
   assert.ok(woodenFish.platformHeight > 0);
+});
+
+
+test("incense smoke anchors match the rotated stick tips and survive model fitting", async () => {
+  const { INCENSE_STICKS } = await import("../src/features/temple/incense/incenseRitual.ts");
+  const materials = new Proxy({}, { get: (slots, key) => slots[key] ??= new MeshStandardMaterial() });
+  const root = builders.incenseBurner(materials);
+  root.updateMatrixWorld(true);
+  const tips = [];
+  const owned = new Set(Object.values(materials));
+  root.traverse(mesh => {
+    if (mesh.isMesh) owned.add(mesh.material);
+    if (mesh.material?.name === "incense-tip-ash") tips.push(mesh.getWorldPosition(new Vector3()));
+  });
+  assert.equal(tips.length, 3);
+  tips.forEach((tip, i) => assert.ok(tip.distanceTo(new Vector3(...INCENSE_STICKS[i].tipLocal)) < 1e-9));
+  const parts = prepareModel(root, ritualProps.incenseBurner);
+  const ash = parts.find(part => part.material.name === "incense-tip-ash");
+  for (const tip of tips) assert.ok(ash.geometry.boundingBox.containsPoint(tip.applyMatrix4(ash.fit)));
+  parts.forEach(part => part.geometry.dispose());
+  owned.forEach(material => material.dispose());
+});
+
+test("incense rejects duplicate, skipped and late phase callbacks after cancellation", async () => {
+  const { advanceIncensePhase } = await import("../src/features/temple/incense/incenseRitual.ts");
+  assert.equal(advanceIncensePhase("lighting", "bowing"), "bowing");
+  assert.equal(advanceIncensePhase("bowing", "planting"), "planting");
+  assert.equal(advanceIncensePhase("planting", "lit"), "lit");
+  assert.equal(advanceIncensePhase("lighting", "lit"), "lighting");
+  assert.equal(advanceIncensePhase("bowing", "bowing"), "bowing");
+  assert.equal(advanceIncensePhase("idle", "bowing"), "idle");
+  assert.equal(advanceIncensePhase("lit", "lighting"), "lit");
 });

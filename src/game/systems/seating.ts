@@ -1,5 +1,4 @@
 import { meditationSeatLayout } from "../config/seats.ts";
-import { officiantSeat } from "../config/altar.ts";
 import type { Collider, Interactable, MeditationSeat } from "../types/game.ts";
 import { overlapsCollider } from "./collision.ts";
 
@@ -8,10 +7,10 @@ export function createMeditationSeats(layout: readonly Omit<MeditationSeat, "occ
 }
 
 export function getAvailableSeatInteractions(seats: readonly MeditationSeat[]): Interactable[] {
-  return seats.filter((seat) => seat.occupiedBy === null || seat.id === officiantSeat.id).map((seat) => ({
+  return seats.filter((seat) => seat.ritual !== "merit-box" && (seat.occupiedBy === null || seat.ritual)).map((seat) => ({
     id: seat.id,
     type: "meditation-seat",
-    label: seat.occupiedBy !== null ? "Thảm gõ mõ đang được sử dụng" : seat.label ?? "Ngồi thiền",
+    label: (seat.occupiedBy !== null ? seat.occupiedLabel : seat.label) ?? "Ngồi thiền",
     position: seat.position,
     zone: { center: seat.position, size: [seat.interactionRange * 2, 2, seat.interactionRange * 2] },
     range: seat.interactionRange,
